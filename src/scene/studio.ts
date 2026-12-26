@@ -55,8 +55,8 @@ export function glowTexture(...stops: string[]) {
   return t;
 }
 
-/** Reflections: a photo studio with large soft lamps, brighter in the middle, over a dark sea, or in a white room by day. */
-export function studio(renderer: THREE.WebGLRenderer, isDay = false) {
+/** Reflections: a photo studio with large soft lamps, brighter in the middle, over a dark sea, or in a white room by day. On a phone at half the size: a quarter of the memory. */
+export function studio(renderer: THREE.WebGLRenderer, isDay = false, phone = false) {
   const room = new THREE.Scene();
   room.background = new THREE.Color(isDay ? '#a9bccb' : '#04101f');
   // Lamps with a clear edge: what makes a reflection read as polished metal
@@ -94,7 +94,7 @@ export function studio(renderer: THREE.WebGLRenderer, isDay = false) {
   panel('#dff0ff', 14, 6, 0, 6, 0.4, 9);
   panel('#ffffff', 12, 0, 7, 5, 8, 0.45);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const env = pmrem.fromScene(room, 0, 0.1, 100, { size: 512 }).texture;
+  const env = pmrem.fromScene(room, 0, 0.1, 100, { size: phone ? 256 : 512 }).texture;
   pmrem.dispose();
   return env;
 }

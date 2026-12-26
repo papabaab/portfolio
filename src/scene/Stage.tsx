@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { can3d } from './can3d';
 import type { Page, Running } from './createScene';
+import { useNear } from './useNear';
 import type { Said, Start } from './worker';
 
 /** The crystal ball while the 3D scene loads, exactly where the real one appears. Moves by CSS alone, so it keeps turning while the page is busy. */
@@ -21,7 +22,7 @@ const Loading = ({ state }: { state: 'loading' | 'ready' | 'failed' }) => {
 export interface Scroll { at: number; moved: () => void }
 
 /** Runs the scene in a worker, or in the page where the browser cannot do that. */
-async function run(box: HTMLElement, page: Page, still: boolean): Promise<Running & { tell: (news: Partial<Page>) => void }> {
+async function run(box: HTMLElement, page: Page, still: boolean, gone: AbortSignal): Promise<Running & { tell: (news: Partial<Page>) => void }> {
   const canvas = () => { const c = Object.assign(document.createElement('canvas'), { className: 'h-full w-full' }); box.replaceChildren(c); return c; };
   let send: (frame: ImageBitmap) => void = () => undefined;
   const film = recording((frame) => send(frame));
@@ -29,6 +30,7 @@ async function run(box: HTMLElement, page: Page, still: boolean): Promise<Runnin
 
   if ('transferControlToOffscreen' in HTMLCanvasElement.prototype && 'fonts' in document) {
     const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    gone.addEventListener('abort', () => worker.terminate()); // also halfway through loading
     const off = canvas().transferControlToOffscreen();
     try {
       await new Promise<void>((done, fail) => {
@@ -81,14 +83,16 @@ function recording(show: (frame: ImageBitmap) => void) {
 export const Stage = ({ scroll, still }: { scroll: Scroll; still: boolean }) => {
   const box = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const near = useNear(box);
 
   useEffect(() => {
+    if (!near) return;
     const el = box.current!;
     const root = document.documentElement;
     const dark = () => root.classList.contains('dark');
     const size = () => ({ w: el.clientWidth, h: el.clientHeight, window: innerWidth });
     let page: Page = { at: scroll.at, ...size(), density: devicePixelRatio, dark: dark(), seen: true, born: performance.timeOrigin };
-    let dead = false;
+    const gone = new AbortController();
     let scene: Awaited<ReturnType<typeof run>> | undefined;
     const news = (n: Partial<Page>) => { page = { ...page, ...n }; scene?.tell(n); };
 
@@ -103,24 +107,25 @@ export const Stage = ({ scroll, still }: { scroll: Scroll; still: boolean }) => 
     addEventListener('pointermove', mouse, { passive: true });
 
     requestAnimationFrame(() => setTimeout(() => {
-      if (dead) return;
-      run(el, { ...page }, still).then((s) => {
-        if (dead) { s.dispose(); return; }
+      if (gone.signal.aborted) return;
+      run(el, { ...page }, still, gone.signal).then((s) => {
+        if (gone.signal.aborted) { s.dispose(); return; }
         scene = s;
         s.tell(page); // what changed while it was loading
         setState('ready');
-      }).catch((e) => { console.warn('3D backdrop unavailable, showing the plain background.', e); if (!dead) setState('failed'); });
+      }).catch((e) => { console.warn('3D backdrop unavailable, showing the plain background.', e); if (!gone.signal.aborted) setState('failed'); });
     }));
     return () => {
-      dead = true;
+      gone.abort();
       scene?.dispose();
+      setState('loading');
       scroll.moved = () => undefined;
       ro.disconnect();
       io.disconnect();
       theme.disconnect();
       removeEventListener('pointermove', mouse);
     };
-  }, [scroll, still]);
+  }, [scroll, still, near]);
 
   return (
     <>

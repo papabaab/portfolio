@@ -21,7 +21,7 @@ export async function createFinale(canvas: HTMLCanvasElement, section: HTMLEleme
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
   const rooms: Record<string, THREE.Texture> = {};
-  const room = (isDay: boolean) => (rooms[String(isDay)] ??= studio(renderer, isDay));
+  const room = (isDay: boolean) => (rooms[String(isDay)] ??= studio(renderer, isDay, phone));
   scene.environment = room(!document.documentElement.classList.contains('dark'));
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 80);
   const sun = new THREE.DirectionalLight('#eaf7ff', 2);

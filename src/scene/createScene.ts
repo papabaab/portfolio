@@ -154,7 +154,7 @@ export async function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, p
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   const rooms: Record<string, THREE.Texture> = {}; // reflections of the night and of the day, made when first needed
-  const room = (isDay: boolean) => (rooms[String(isDay)] ??= studio(renderer, isDay));
+  const room = (isDay: boolean) => (rooms[String(isDay)] ??= studio(renderer, isDay, phone));
   scene.environment = room(!moonlit());
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 80);
 
@@ -238,7 +238,7 @@ export async function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, p
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
-  const best = Math.min(page.density || 1, 2);
+  const best = Math.min(page.density || 1, phone ? 1.5 : 2); // like the other scenes: on a phone twice as sharp costs too much memory
   let ratio = best;
   let [w, h] = [1, 1];
   const resize = () => {
@@ -253,8 +253,8 @@ export async function createScene(canvas: HTMLCanvasElement | OffscreenCanvas, p
     camera.aspect = shade.uniforms.aspect.value = lens.uniforms.aspect.value = w / h;
   };
 
-  // born: the opening, 0 to 1; it waits a moment below 0, while the loading ball fades. fold: 0 robot, 1 crystal ball.
-  const now = { at: page.at, speed: 0, born: still ? 1 : -0.2, clock: 0, day: +!moonlit(), fold: 1 };
+  // born: the opening, 0 to 1, only at the top of the page; it waits a moment below 0, while the loading ball fades. fold: 0 robot, 1 crystal ball.
+  const now = { at: page.at, speed: 0, born: still || page.at > 0.5 ? 1 : -0.2, clock: 0, day: +!moonlit(), fold: 1 };
   const ball = new THREE.Vector3(); // where the crystal ball is, from the top of the processor
   const sun = new THREE.Vector3();
   const mouse = { x: 0, y: 0 };

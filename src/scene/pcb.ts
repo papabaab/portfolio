@@ -227,6 +227,7 @@ function makeTile(px: number, rand: () => number) {
     top.drawImage(small, -CELL / 2, -CELL / 2, CELL, CELL);
     const [a, b] = [copper, top].map((g) => g.getImageData(0, 0, px, px).data);
     for (let i = 0; i < px * px * 4; i += 4) { into[at + i] = a[i]; into[at + i + 1] = b[i + 1]; into[at + i + 2] = b[i + 2]; into[at + i + 3] = 255 - b[i]; }
+    for (const g of [copper, top, soft]) g.canvas.width = 0; // done with: gives the memory back now, not some time later
   };
   return { put, text, connect, stitch, inside, landing, paint, parts: () => geo };
 }
