@@ -25,7 +25,7 @@ export interface PortfolioItem {
     },
     {
       title: "Taxibokko",
-      displayVideo: "/assets/taxibokko.mp4",
+      displayVideo: "/assets/scene/taxibokko.mp4",
       description: [
         "Co-founder and Lead Developer",
         "Development project for a car-sharing application called Taxibokko",

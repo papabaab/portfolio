@@ -3,25 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/assets/je-blanc-noir.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Actor&family=Raleway:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Papabaab</title>
+    <!-- The fonts of the first screen, so its text does not jump when they arrive -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-500-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/doto/files/doto-latin-wght-normal.woff2" />
+    <title>Papa Amadou Diallo | Mobile & Full-Stack Engineer in Dakar</title>
+    <meta name="description" content="I built mobile apps in Flutter and native Android, including KAIROS Mobile, used by about a dozen schools in many countries in West Africa. Based in Dakar, open to remote work." />
+    <script>
+      // Before the first paint: the visitor's choice, else the system setting
+      try { var theme = localStorage.theme } catch (e) {}
+      document.documentElement.classList.toggle('dark', theme ? theme === 'dark' : !matchMedia('(prefers-color-scheme: light)').matches)
+      // The loading ball of that theme, as early as possible
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: '/assets/scene/crystal' + (document.documentElement.classList.contains('dark') ? '' : '-day') + '.webp', fetchPriority: 'high' }))
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script type="text/javascript"
-        src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
-</script>
-<script type="text/javascript">
-   (function(){
-      emailjs.init({
-        publicKey: "ZSef922uUunYsrFm_",
-      });
-   })();
-</script>
-
   </body>
 </html>

@@ -6,16 +6,16 @@ export default {
     extend: {
       colors: {
         primary: '#1699E5',
+        sky: { DEFAULT: 'rgb(var(--accent) / <alpha-value>)' }, // see index.css
+        night: 'rgb(var(--paper) / <alpha-value>)', // behind the text: navy, or white by day
+        mist: 'rgb(var(--soft) / <alpha-value>)',
+        ink: 'rgb(var(--ink) / <alpha-value>)',
+      },
+      fontFamily: {
+        sans: ['"Chakra Petch"', 'system-ui', 'sans-serif'],
+        dots: ['"Doto Variable"', '"Chakra Petch"', 'monospace'], // dot-matrix display: large sizes only
       },
     },
-    // screens:{
-    //   xs: '0px',
-    //   sm: '640px',
-    //   md: '768px',
-    //   lg: '1024px',
-    //   xl: '1280px',
-    //   '2xl': '1536px',
-    // }
   },
   plugins: [],
 };

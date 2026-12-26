@@ -49,7 +49,7 @@ export const Footer: React.FC = () => {
                 className="hover:text-gray-300 transition-colors"
               >
                 {/* <Linkedin className="w-6 h-6" /> */}
-                <img className='w-6 h-6' src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/LinkedIn_logo_initials.png/1200px-LinkedIn_logo_initials.png" alt="" />
+                <img className='w-6 h-6' src="/assets/logos/linkedin.svg" alt="" />
               </a>
               <a 
                 href="https://instagram.com/papabaab" 
@@ -58,7 +58,7 @@ export const Footer: React.FC = () => {
                 className="hover:text-gray-300 transition-colors"
               >
                 {/* <InstagramIcon className="w-6 h-6" /> */}
-                <img className='w-6 h-6' src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Instagram_logo_2016.svg/1200px-Instagram_logo_2016.svg.png" alt="" />
+                <img className='w-6 h-6' src="/assets/logos/instagram.svg" alt="" />
               </a>
               <a 
                 href="https://github.com/papabaab" 
@@ -76,7 +76,7 @@ export const Footer: React.FC = () => {
                 className="hover:text-gray-300 transition-colors"
               >
                 {/* <GithubIcon className="w-6 h-6" /> */}
-                <img className='w-6 h-6' src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/YouTube_full-color_icon_%282017%29.svg/1200px-YouTube_full-color_icon_%282017%29.svg.png" alt="" />
+                <img className='w-6 h-6' src="/assets/logos/youtube.svg" alt="" />
               </a>
             </div>
           </div>

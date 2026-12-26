@@ -151,7 +151,7 @@ const PortfolioCard: React.FC<{ item: PortfolioItem }> = ({ item }) => {
                      alt="Ionic" 
                      loading="lazy"
                      className="w-10 h-10 object-contain hover:scale-110 transition-transform" />
-                <img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/Angular_full_color_logo.svg" 
+                <img src="/assets/logos/angular.svg" 
                      alt="Angular" 
                      loading="lazy"
                      className="w-10 h-10 object-contain hover:scale-110 transition-transform" />
@@ -175,7 +175,7 @@ const PortfolioCard: React.FC<{ item: PortfolioItem }> = ({ item }) => {
             )}
             {item.title === "Microfinance Digitale" && (
               <>
-                <img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/Angular_full_color_logo.svg" 
+                <img src="/assets/logos/angular.svg" 
                      alt="Angular" 
                      loading="lazy"
                      className="w-10 h-10 object-contain hover:scale-110 transition-transform" />
@@ -183,7 +183,7 @@ const PortfolioCard: React.FC<{ item: PortfolioItem }> = ({ item }) => {
                      alt="Node.js" 
                      loading="lazy"
                      className="w-10 h-10 object-contain hover:scale-110 transition-transform" />
-                <img src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fstatic-00.iconduck.com%2Fassets.00%2Fnestjs-icon-2048x2040-3rrvcej8.png&f=1&nofb=1&ipt=61dd0e48c653ddf3a429755d9ee032d62cea51821633f5c487116b6d69ba88aa&ipo=images" 
+                <img src="/assets/logos/nestjs.svg" 
                      alt="Nest.js" 
                      loading="lazy"
                      className="w-10 h-10 object-contain hover:scale-110 transition-transform" />
@@ -207,7 +207,7 @@ const PortfolioCard: React.FC<{ item: PortfolioItem }> = ({ item }) => {
             )}
             {item.title === "RV-ACD (Rassemblement pour la Vérité)" && (
               <>
-                <img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/Angular_full_color_logo.svg" 
+                <img src="/assets/logos/angular.svg" 
                      alt="Angular" 
                      loading="lazy"
                      className="w-10 h-10 object-contain hover:scale-110 transition-transform" />
@@ -227,7 +227,7 @@ const PortfolioCard: React.FC<{ item: PortfolioItem }> = ({ item }) => {
             )}
             {item.title === "Iveez (E-commerce Hybrid Mobile App)" && (
               <>
-                <img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/Angular_full_color_logo.svg" 
+                <img src="/assets/logos/angular.svg" 
                      alt="Angular" 
                      loading="lazy"
                      className="w-10 h-10 object-contain hover:scale-110 transition-transform" />
@@ -251,7 +251,7 @@ const PortfolioCard: React.FC<{ item: PortfolioItem }> = ({ item }) => {
                      alt="Firebase" 
                      loading="lazy"
                      className="w-10 h-10 object-contain hover:scale-110 transition-transform" />
-                <img src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fcdn.jim-nielsen.com%2Fmacos%2F1024%2Fxcode-2020-11-11.png&f=1&nofb=1&ipt=a2f8784e39958615fe09c107f87eae83ca770a9f2004333f0781b0b1af4d813c&ipo=images" 
+                <img src="/assets/logos/xcode.svg" 
                      alt="JavaScript" 
                      loading="lazy"
                      className="w-10 h-10 object-contain hover:scale-110 transition-transform" />

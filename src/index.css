@@ -52,12 +52,591 @@
   background: #ffffff;
 }
 
-*{
-  
-  font-family: "Raleway", serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-style: normal;
+/* Light mode: an almost white room, with navy text. Dark mode: moonlit water, with white text. */
+:root {
+  color-scheme: light;
+  --shade: 244 249 252;
+  --abyss: 228 240 248;
+  --paper: 255 255 255;
+  --ink: 4 28 58;
+  --soft: 47 74 102;
+  --accent: 4 101 173;
+  --edge: 70 130 180;
+  --drop: 50 90 130;
+  --glass: linear-gradient(140deg, rgb(255 255 255 / 0.96), rgb(242 248 252 / 0.94) 45%);
+}
+
+.dark {
+  color-scheme: dark;
+  --shade: 1 13 40;
+  --abyss: 0 6 22;
+  --paper: 1 13 40;
+  --ink: 255 255 255;
+  --soft: 207 227 240;
+  --accent: 53 172 242;
+  --edge: 168 220 255;
+  --drop: 0 5 20;
+  --glass: linear-gradient(140deg, rgba(18, 58, 84, 0.86), rgba(1, 20, 51, 0.84) 45%);
+}
+
+html {
+  background: rgb(var(--shade));
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Chakra Petch", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #1699E5;
+  color: #010d28;
+}
+
+:focus-visible {
+  outline: 3px solid rgb(var(--accent));
+  outline-offset: 3px;
+}
+
+/* Thinker -> Tinker: the h pops out like a spare part, and the word closes up behind it */
+.spare {
+  display: inline-block;
+  width: 0;
+  animation: spare-gap 0.5s cubic-bezier(0.7, 0, 0.2, 1) 2.3s backwards;
+}
+
+.spare > span {
+  display: inline-block;
+  color: rgb(var(--accent));
+  opacity: 0;
+  animation: spare-letter 1.5s cubic-bezier(0.3, 0, 0.5, 1) 1.7s backwards;
+}
+
+.thinker:hover .spare { animation-name: spare-gap-again; }
+.thinker:hover .spare > span { animation-name: spare-letter-again; }
+
+@keyframes spare-gap { from { width: 0.58em; } }
+@keyframes spare-gap-again { from { width: 0.58em; } }
+@keyframes spare-letter {
+  0% { opacity: 1; color: rgb(var(--ink)); transform: none; }
+  25% { opacity: 1; color: rgb(var(--accent)); transform: translateY(-0.55em) rotate(-14deg); }
+  45% { opacity: 1; transform: translateY(-0.6em) rotate(20deg); }
+  100% { opacity: 0; transform: translate(0.5em, 2.2em) rotate(200deg); }
+}
+@keyframes spare-letter-again {
+  0% { opacity: 1; color: rgb(var(--ink)); transform: none; }
+  25% { opacity: 1; color: rgb(var(--accent)); transform: translateY(-0.55em) rotate(-14deg); }
+  45% { opacity: 1; transform: translateY(-0.6em) rotate(20deg); }
+  100% { opacity: 0; transform: translate(0.5em, 2.2em) rotate(200deg); }
+}
+
+/* Story words: --lit runs 0 to 1 with the scroll, --i is the word's place in the text */
+.lit span {
+  opacity: clamp(0.38, calc((var(--lit, 1) * 1.15 - var(--i)) * 9), 1);
+}
+
+.glass {
+  position: relative;
+  overflow: hidden;
+  background: var(--glass);
+  border: 1px solid rgb(var(--edge) / 0.25);
+  box-shadow: 0 30px 60px -20px rgb(var(--drop) / 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+/* A band of light crosses the main button now and then */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: shine 5s ease-in-out 3s infinite;
+}
+
+@keyframes shine { 30%, 100% { transform: translateX(100%); } }
+
+/* Selected work: the water gets deeper and the 3D board fades out above it */
+.work {
+  position: relative;
+  z-index: 1;
+  overflow-x: clip;
+  background:
+    radial-gradient(60rem 44rem at 88% 12%, rgb(var(--accent) / 0.13), transparent 70%),
+    radial-gradient(56rem 48rem at 4% 46%, rgb(22 153 229 / 0.12), transparent 70%),
+    radial-gradient(60rem 40rem at 92% 80%, rgb(var(--accent) / 0.1), transparent 70%),
+    rgb(var(--shade));
+}
+
+.work::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 22vh;
+  background: linear-gradient(to top, rgb(var(--shade)), transparent);
+  pointer-events: none;
+}
+
+/* Experience: one step deeper, where less light arrives */
+.deep {
+  background:
+    linear-gradient(rgb(var(--shade)), rgb(var(--shade) / 0) 40rem),
+    radial-gradient(70rem 50rem at 80% 30%, rgb(22 153 229 / 0.14), transparent 70%),
+    radial-gradient(60rem 50rem at 10% 65%, rgb(var(--accent) / 0.08), transparent 70%),
+    linear-gradient(rgb(var(--shade)), rgb(var(--abyss)));
+}
+
+/* How I build and Skills: starts where Experience ends, and climbs back towards the light */
+.workshop {
+  position: relative;
+  z-index: 1;
+  background:
+    radial-gradient(64rem 60rem at 50% 38%, rgb(22 153 229 / 0.16), transparent 70%),
+    radial-gradient(70rem 44rem at 50% 82%, rgb(var(--accent) / 0.12), transparent 70%),
+    linear-gradient(rgb(var(--abyss)), rgb(var(--shade)) 60rem);
+}
+
+/* Seven steps, 45 screens-per-cent of scrolling each, while the phone stays in the middle */
+.build-track { height: 415svh; }
+.build-phone { position: absolute; inset: 5svh 0 auto; height: 47svh; margin-inline: auto; width: min(100%, 30rem); }
+.build-steps { position: absolute; inset: calc(53.5svh + 3.25rem) 1.25rem auto; display: grid; }
+.build-steps > li { grid-area: 1 / 1; }
+.build-nav { position: absolute; inset: 53.5svh 0 auto; display: flex; justify-content: center; }
+.build-nav button { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+.build-nav span { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 2px solid rgb(var(--edge) / 0.5); background: rgb(var(--shade)); color: rgb(var(--soft)); font-size: 0.875rem; font-weight: 700; transition: background-color 0.3s, color 0.3s, border-color 0.3s, transform 0.3s; }
+.build-nav button + button::before { content: ""; position: absolute; right: calc(50% + 0.875rem); width: 1rem; height: 2px; background: linear-gradient(90deg, rgb(var(--accent)) 50%, rgb(var(--edge) / 0.5) 50%) 100% / 200%; transition: background-position 0.4s; }
+.build-nav button[data-done]::before { background-position: 0 !important; }
+.build-nav [data-done] span { border-color: rgb(var(--accent)); color: rgb(var(--ink)); }
+.build-nav [aria-current] span { background: rgb(var(--accent)); color: rgb(var(--shade)); transform: scale(1.15); }
+@media (min-width: 1024px) {
+  .build-phone { inset: 8svh 0 auto; height: 76svh; width: 36%; }
+  .build-steps { inset: 0 max(2.5rem, calc(50vw - 640px)); align-items: center; }
+  .build-steps > li { width: min(25vw, 21rem); }
+  .build-nav { inset: auto 0 4svh; }
+  .build-nav button { width: 3.5rem; }
+  .build-nav button + button::before { width: 1.75rem; }
+}
+
+/* About me, Education and Contact */
+.finale {
+  position: relative;
+  z-index: 1;
+  background:
+    radial-gradient(56rem 50rem at 82% 14%, rgb(22 153 229 / 0.15), transparent 70%),
+    radial-gradient(60rem 50rem at 18% 52%, rgb(var(--accent) / 0.12), transparent 70%),
+    radial-gradient(60rem 44rem at 80% 88%, rgb(22 153 229 / 0.16), transparent 70%),
+    rgb(var(--shade));
+}
+.badge-box { position: relative; display: block; width: 100%; height: 40rem; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: 2rem; }
+.badge-box:active { cursor: grabbing; }
+/* Until the 3D badge is there, and where it cannot be shown */
+.badge-box img { position: absolute; inset: 14% 12% auto; width: 76%; height: auto; border-radius: 1.25rem; transition: opacity 0.4s; pointer-events: none; }
+[data-ready] .badge-box img { opacity: 0; }
+@media (min-width: 1024px) { .badge-box { height: 47rem; } }
+
+/* Each word behaves like what it says: a slow swell, a picture coming into focus, and sound settling down */
+.traits > span { display: inline-block; }
+.calm > span:not(.sr-only) { display: inline-block; animation: swell 5s calc(var(--i) * 0.22s) ease-in-out infinite; }
+@keyframes swell { 0%, 100% { transform: translateY(0.05em); } 50% { transform: translateY(-0.09em); } }
+.traits:not([data-on]) .sharp { filter: blur(0.35em); opacity: 0.4; }
+.sharp { transition: filter 1.8s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 1s 0.5s; }
+.ear > span { display: inline-flex; align-items: center; gap: 0.09em; height: 0.8em; margin-left: 0.35em; vertical-align: -0.06em; }
+.ear i { width: 0.09em; height: 100%; border-radius: 1em; background: currentColor; transform: scaleY(0.16); animation: hear 2.6s calc(var(--i) * -0.37s) ease-in-out infinite; }
+@keyframes hear { 0%, 60%, 100% { transform: scaleY(0.16); } 20% { transform: scaleY(1); } 40% { transform: scaleY(0.42); } }
+@media (prefers-reduced-motion: reduce) { .calm > span, .ear i { animation: none !important; } .sharp { transition: none; } }
+
+.field { display: grid; gap: 0.5rem; font-weight: 600; color: rgb(var(--ink)); }
+.field input, .field textarea {
+  width: 100%;
+  padding: 0.875rem 1.125rem;
+  border: 1px solid rgb(var(--edge) / 0.55);
+  border-radius: 1rem;
+  background: rgb(var(--shade) / 0.72);
+  color: rgb(var(--ink));
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.5;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field textarea { resize: vertical; min-height: 8rem; }
+.field :is(input, textarea):focus { outline: none; border-color: rgb(var(--accent)); box-shadow: 0 0 0 3px rgb(var(--accent) / 0.35); }
+
+/* Section bar: --at is where the wheel of names stands. Registered, so it can glide */
+@property --at { syntax: "<number>"; inherits: true; initial-value: 0; }
+.section-bar { position: fixed; right: 0; top: 50%; z-index: 30; display: grid; translate: 0 -50%; perspective: 40rem; touch-action: none; transition: --at 0.22s ease-out; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.section-bar a { --off: calc(var(--i) - var(--at)); --near: max(0, 1 - max(var(--off), -1 * var(--off)) / 3.4); display: flex; align-items: center; justify-content: flex-end; width: 1.625rem; height: 1.75rem; padding-right: 0.25rem; border-radius: 0.5rem; }
+.section-bar i { flex: none; width: 0.5rem; height: 3px; border-radius: 3px; background: rgb(var(--soft)); opacity: 0.6; transition: width 0.2s, opacity 0.2s, background-color 0.2s; }
+.section-bar [aria-current] i { width: 0.8125rem; background: rgb(var(--accent)); opacity: 1; }
+.section-bar[data-open] i { width: calc(0.75rem + var(--near) * 1.75rem); opacity: calc(0.5 + var(--near) * 0.5); }
+.section-bar span {
+  position: absolute;
+  right: 3.75rem;
+  top: calc((var(--at) + 0.5) * 100% / 9);
+  padding: 0.125rem 0.75rem;
+  white-space: nowrap;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: rgb(var(--ink));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(calc(-50% + sin(var(--off) * 24deg) * 6.5rem)) translateZ(calc((cos(var(--off) * 24deg) - 1) * 6.5rem)) rotateX(calc(var(--off) * -24deg));
+  transform-origin: right center;
+  transition: opacity 0.2s, visibility 0.2s;
+}
+.section-bar[data-open] span { visibility: visible; opacity: calc(var(--near) * var(--near) * 1.1); }
+.section-bar::before { content: ""; position: absolute; right: 0; top: calc((var(--at) + 0.5) * 100% / 9); width: 22rem; height: 21rem; translate: 0 -50%; pointer-events: none; opacity: 0; transition: opacity 0.2s; background: radial-gradient(farthest-side at 100% 50%, rgb(var(--shade) / 0.97) 50%, rgb(var(--shade) / 0)); }
+.section-bar[data-open]::before { opacity: 1; }
+/* The browser's own scrollbar lies over the last pixels of the screen and would take the click */
+@media (pointer: fine) { .section-bar { right: 1rem; } .section-bar::before { right: -1rem; } }
+@media (min-width: 1024px) { .section-bar a { width: 2.125rem; height: 2rem; padding-right: 0.125rem; } .section-bar i { width: 1rem; } .section-bar [aria-current] i { width: 1.625rem; } .section-bar span { right: 4.5rem; font-size: 1.75rem; } }
+@media (max-height: 420px) { .section-bar { display: none; } }
+
+.keys { height: min(118vw, 34rem); margin-block: 1rem; cursor: pointer; touch-action: pan-y; }
+@media (min-width: 768px) { .keys { height: clamp(20rem, 36vw, 32rem); } }
+.flat .keys, .flat .hint { display: none; } /* no 3D here: the list below says it all */
+
+.device {
+  position: relative;
+  margin-inline: auto;
+  padding: 10px;
+  transform-style: preserve-3d;
+  border-radius: var(--r);
+  background: linear-gradient(135deg, #5b7288, #101a26 12%, #0a121c 88%, #40566b);
+}
+
+.phone { --r: 2.75rem; width: min(21.5rem, 76vw, 41svh); min-width: 15rem; }
+.tablet { --r: 1.75rem; padding: 14px; width: 100%; }
+.phone .screen { aspect-ratio: 1 / 2; }
+.tablet .screen { aspect-ratio: 1100 / 688; }
+
+.device::after { /* shadow in the water under the device */
+  content: "";
+  position: absolute;
+  inset: 8% 4% -7%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--drop) / 0.55), transparent);
+  transform: translateZ(-70px);
+}
+
+.plate {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r);
+  background: linear-gradient(120deg, #8ea6ba, #2b3b4c 40%, #6f879b);
+}
+
+.screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--r) - 10px);
+  background: #0a121c;
+}
+
+/* The idea of SENSID: a beam crosses the card, and the record fills in behind it */
+.scanner {
+  position: relative;
+  width: min(40rem, 100%);
+  margin-inline: auto;
+  padding-bottom: 30%;
+  transform-style: preserve-3d;
+}
+
+.id-card {
+  position: relative;
+  width: 72%;
+  aspect-ratio: 1.6;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  color: #eaf6ff;
+  background: linear-gradient(135deg, #2b86c0, #0c4a7c 55%, #0a3761);
+  border: 1px solid rgb(var(--edge) / 0.4);
+  box-shadow: 0 40px 60px -24px rgb(var(--drop) / 0.8);
+}
+
+.beam {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  background: linear-gradient(to right, transparent, rgb(140 215 255 / 0.35) 92%, #fff 97%, transparent);
+  transform: translateX(-110%);
+}
+
+.record {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 56%;
+  padding: 8% 6%;
+  display: grid;
+  gap: 0.9rem;
+  border-radius: 1.5rem;
+  background: var(--glass);
+  border: 1px solid rgb(var(--edge) / 0.3);
+  box-shadow: 0 40px 60px -20px rgb(var(--drop) / 0.8);
+  transform: translateZ(70px);
+}
+
+.record .line { height: 0.75rem; border-radius: 1rem; background: rgb(var(--edge) / 0.14); }
+.record .line i { display: block; height: 100%; border-radius: 1rem; background: rgb(var(--accent)); transform-origin: left; }
+
+/* One pass each time it comes into view, so nothing here loops without a pause button */
+.scan .beam { animation: beam 2.6s cubic-bezier(0.5, 0, 0.4, 1) 0.4s; }
+.scan .line i { animation: fill 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+@keyframes beam { to { transform: translateX(310%); } }
+@keyframes fill { from { transform: scaleX(0); } }
+
+/* A server drawn as a rack: one metal unit per layer */
+.rack { --r: 1.25rem; padding: 14px; width: min(38rem, 100%); }
+.rack .screen { padding: 0.75rem; container-type: inline-size; color: #eaf6ff; background: #050b13; }
+.calls { margin-bottom: 0.6rem; padding: 0.9rem 1.1rem; border-radius: 0.6rem; background: linear-gradient(160deg, #06243f, #031426); box-shadow: inset 0 0 0 1px rgb(76 195 255 / 0.25), inset 0 0 2rem rgb(22 153 229 / 0.18); }
+.calls p { display: flex; justify-content: space-between; gap: 1rem; font-weight: 500; line-height: 1.7; }
+.calls b { color: #7fe3ff; font-weight: 600; text-align: right; }
+.unit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  height: clamp(3.4rem, 13cqi, 4.6rem);
+  margin-top: 5px;
+  padding: 0 1.1rem;
+  overflow: hidden;
+  border-radius: 0.4rem;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px), linear-gradient(#5c7186, #35485b 9%, #223243 55%, #17232f 94%, #0a1119);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 3px 5px rgb(0 0 0 / 0.6);
+}
+.unit > * { position: relative; }
+.unit .name { font-size: clamp(1.05rem, 4cqi, 1.4rem); font-weight: 600; text-shadow: 0 1px 2px rgb(0 0 0 / 0.7); white-space: nowrap; }
+.unit .vents { flex: 1; height: 46%; border-radius: 3px; background: radial-gradient(circle, #04080d 42%, rgb(140 170 195 / 0.16) 46%, transparent 60%) 0 0 / 9px 9px; }
+.unit .led { width: 9px; height: 9px; border-radius: 50%; background: #35e0a1; box-shadow: 0 0 10px #35e0a1; }
+.unit .glow { position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, rgb(22 153 229 / 0.75), rgb(127 227 255 / 0.55) 60%, rgb(22 153 229 / 0.35)); }
+.unit .back { background: linear-gradient(90deg, rgb(20 184 140 / 0.35), rgb(110 255 205 / 0.45) 40%, rgb(20 184 140 / 0.65)); }
+
+/* Three requests each time it comes into view, then it rests */
+.busy .glow { animation: pass 1.6s ease-out calc(0.4s + var(--down) * 0.11s) 3; }
+.busy .back { animation-delay: calc(0.4s + var(--up) * 0.11s); }
+.busy .calls b { animation: answer 0.3s ease-out calc(1.6s + var(--k) * 1.6s) backwards; }
+@keyframes pass { 8% { opacity: 1; } 30%, to { opacity: 0; } }
+@keyframes answer { from { opacity: 0; transform: translateX(0.6rem); } }
+
+/* Frosted folders */
+.folder {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-top: 13rem;
+  perspective: 900px;
+}
+
+.folder .back {
+  position: absolute;
+  inset: 2.25rem 0 0;
+  border-radius: 0 1.5rem 1.5rem 1.5rem;
+  background: linear-gradient(160deg, #1f7ab4, #0b4675 60%);
+}
+
+.folder .back::before { /* the tab */
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 42%;
+  height: 1.5rem;
+  background: #1f7ab4;
+  clip-path: path("M0 24V14Q0 0 14 0H96Q106 0 112 8L122 20Q126 24 132 24Z");
+}
+
+.folder .sheet {
+  position: absolute;
+  inset: 3.25rem 1.1rem auto;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  background: #0a2d50;
+  box-shadow: 0 14px 30px -10px rgb(var(--drop) / 0.7);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folder .front {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.5rem 1.25rem;
+  border-radius: 1.5rem;
+  background: var(--glass);
+  border: 1px solid rgb(var(--edge) / 0.28);
+  box-shadow: 0 -14px 34px -16px rgb(var(--drop) / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.2);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transform-origin: bottom;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folder .phone { --r: 1.6rem; position: absolute; top: 3rem; left: 50%; width: 10.5rem; min-width: 0; margin-left: -5.25rem; padding: 6px; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.folder .phone .screen { aspect-ratio: 440 / 682; border-radius: calc(var(--r) - 6px); }
+.folder:hover .phone, .folder:focus-within .phone { transform: translateY(-3rem) rotateY(-16deg) rotateX(6deg); }
+.folder:hover .sheet, .folder:focus-within .sheet { transform: translateY(-2.75rem) rotate(-1.5deg) scale(1.03); }
+.folder:hover .front, .folder:focus-within .front { transform: rotateX(-7deg); }
+
+.folder { cursor: pointer; }
+
+/* Keeps the text readable when a glowing flower drifts behind it */
+.veil { position: relative; isolation: isolate; }
+.veil::before {
+  content: "";
+  position: absolute;
+  inset: 0 -0.5rem;
+  z-index: -1;
+  border-radius: 4rem;
+  background: rgb(var(--shade) / 0.88);
+  box-shadow: 0 0 3.5rem 3rem rgb(var(--shade) / 0.88);
+}
+
+/* A project's details, opening like the front of its folder */
+html:has(dialog[open]) { overflow: hidden; }
+
+.details {
+  width: min(72rem, 100vw - 2rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 2rem;
+  border: 1px solid rgb(var(--edge) / 0.3);
+  color: rgb(var(--ink));
+  background:
+    radial-gradient(40rem 30rem at 20% 45%, rgb(var(--accent) / 0.16), transparent 70%),
+    rgb(var(--shade));
+  box-shadow: 0 60px 120px -30px rgb(var(--drop) / 0.9);
+  animation: open-folder 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.details::backdrop { background: rgb(0 8 26 / 0.72); animation: fade-in 0.3s; }
+
+@keyframes open-folder { from { opacity: 0; transform: perspective(1400px) translateY(90px) rotateX(-16deg) scale(0.93); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+.logo, .tile { flex: none; display: grid; place-items: center; background: #f4fbff; }
+.logo { width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; }
+.logo svg { width: 1.5rem; }
+
+/* Architecture: solid floors stacked along Z and seen from above. --gap is the height from one floor to the next, --h its thickness */
+.tower {
+  --gap: 118px;
+  --h: 52px;
+  --w: 17rem;
+  --d: 14rem;
+  height: calc(var(--gap) * 0.84 * (var(--n) - 1) + 20rem);
+  display: grid;
+  place-items: center;
+  perspective: 1700px;
+  touch-action: pan-y;
+}
+
+.floors {
+  position: relative;
+  width: var(--w);
+  height: var(--d);
+  transform-style: preserve-3d;
+  transform: rotateX(calc(62deg + var(--ty, 0deg))) rotateZ(calc(-42deg + var(--tx, 0deg))) translateZ(calc((var(--gap) * (var(--n) - 1) + var(--h)) / -2));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.floor {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--gap) * var(--i) + var(--lift, 0px)));
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: land 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(0.15s + var(--wait)) backwards;
+}
+
+.floor.up { --lift: 18px; }
+@keyframes land { from { opacity: 0; transform: translateZ(calc(var(--gap) * var(--i) + 260px)); } }
+
+.roof, .face {
+  position: absolute;
+  border: 1px solid rgb(150 214 255 / 0.6);
+  transition: filter 0.3s;
+}
+
+.roof {
+  inset: 0;
+  transform: translateZ(var(--h));
+  background:
+    linear-gradient(rgb(200 235 255 / 0.13) 1px, transparent 1px) 0 0 / 100% 1.5rem,
+    linear-gradient(90deg, rgb(200 235 255 / 0.13) 1px, transparent 1px) 0 0 / 1.5rem 100%,
+    linear-gradient(40deg, #2b9be0, #0f5c98 70%);
+}
+
+/* The two sides turned towards us: the name on the left one, the logos on the right one */
+.face { left: 0; height: var(--h); display: flex; align-items: center; transform-origin: 0 100%; }
+.face.logos { bottom: 0; width: var(--w); justify-content: center; gap: 0.6rem; transform: rotateX(-90deg); background: linear-gradient(90deg, #0c4f86, #083a68); }
+.face.name { top: calc(var(--h) * -1); width: var(--d); padding: 0 0.8rem; gap: 0.6rem; transform: rotateZ(90deg) rotateX(-90deg); background: linear-gradient(90deg, #0a4576, #126aa8); font-size: 1.2rem; font-weight: 700; line-height: 1.05; color: #fff; }
+.face b { font: 900 2rem/1 "Doto Variable", monospace; color: #a8e0ff; }
+
+.floor.up :is(.roof, .face) { filter: brightness(1.35); }
+.floor.dim :is(.roof, .face) { filter: brightness(0.62); }
+
+.tile { width: 2.5rem; height: 2.5rem; border-radius: 0.7rem; }
+.tile svg { width: 1.6rem; }
+
+/* Light travelling between a floor and the one above it */
+.beam-up {
+  position: absolute;
+  width: 5px;
+  height: calc(var(--gap) - var(--h));
+  transform-origin: 50% 100%;
+  transform: translateZ(var(--h)) rotateX(-90deg) rotateY(42deg);
+  background: rgb(var(--accent) / 0.55);
+}
+
+.at-0 { left: 0.7rem; bottom: 0.7rem; }
+.at-1 { left: 55%; bottom: 0.7rem; --later: -0.7s; }
+.at-2 { left: 0.7rem; bottom: 62%; --later: -1.3s; }
+
+.beam-up i {
+  position: absolute;
+  left: -4px;
+  bottom: 0;
+  width: 13px;
+  height: 20px;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 0 14px 5px rgb(var(--accent));
+  animation: travel 2s cubic-bezier(0.5, 0, 0.5, 1) var(--later, 0s) infinite;
+}
+
+.at-1 i { animation-direction: reverse; }
+@keyframes travel { from { bottom: 0; opacity: 0; } 15%, 85% { opacity: 1; } to { bottom: calc(100% - 20px); opacity: 0; } }
+
+@media (max-width: 480px) {
+  .tower { --gap: 104px; --h: 48px; --w: 13.5rem; --d: 12.5rem; height: calc(var(--gap) * 0.84 * (var(--n) - 1) + 17.5rem); }
+  .face.name { font-size: 1.05rem; padding: 0 0.6rem; }
+  .tile { width: 2.2rem; height: 2.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam { display: none; }
+  .scan .line i, .busy .glow, .busy .calls b { animation: none; }
+  .folder .sheet, .folder .front, .folder .phone, .floors, .floor { transition: none; }
+  .details, .details::backdrop, .floor, .beam-up i { animation: none; }
+  .beam-up i { bottom: 40%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .spare, .spare > span, .shine::after { animation: none !important; }
 }
 
 @keyframes spin {
@@ -87,3 +666,48 @@
   opacity: 0;
   transition: opacity 200ms ease-in;
 }
+
+/* The crystal ball that shows while the 3D scene loads. Its place, size and orbit follow cameraAt in scene/route.ts and ORBIT in scene/crystal.ts:
+   radius = 1.3 / sqrt(d² - 1.3²) x 1.539 x height, with d the camera's distance. */
+.loading {
+  --r: 12.87lvh;
+  position: absolute;
+  left: 71%;
+  top: calc(50lvh + 30px);
+  width: 0;
+  height: 0;
+  perspective: 153.9lvh;
+  transition: opacity 0.6s ease-out 0.35s, visibility 0s 0.95s;
+}
+@media (max-aspect-ratio: 14/10) { .loading { --r: 11.07lvh; } }
+@media (max-aspect-ratio: 9/10) { .loading { --r: 9.15lvh; } }
+@media (max-width: 1023px) { .loading { left: 50%; top: calc(50lvh + 326px); } }
+.loading.ready { opacity: 0; visibility: hidden; }
+.loading .ball { background: url(/assets/scene/crystal-day.webp) center / contain; position: absolute; left: calc(var(--r) * -1); top: calc(var(--r) * -1); width: calc(var(--r) * 2); height: calc(var(--r) * 2); }
+.dark .loading .ball { background-image: url(/assets/scene/crystal.webp); }
+.loading, .loading .orbit { transform-style: preserve-3d; }
+.loading .orbit { --lean: -24deg; --start: 0deg; position: absolute; transform: rotateZ(var(--lean)) rotateX(74deg); }
+.loading .orbit + .orbit { --lean: 24deg; --start: -180deg; }
+.loading.failed .orbit { display: none; }
+.loading i, .loading b { position: absolute; border-radius: 50%; animation: electron 1.6s linear infinite; }
+.loading i {
+  --half: calc(var(--r) * 1.52);
+  inset: calc(var(--half) * -1);
+  background: conic-gradient(from 90deg, rgb(255 255 255 / 0.16), rgb(90 180 255 / 0.2) 45%, rgb(120 205 255 / 0.6) 80%, #fff);
+  mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px), #000 calc(100% - 1px), transparent);
+}
+.loading b {
+  --half: calc(var(--r) * 0.3);
+  inset: calc(var(--half) * -1);
+  background: radial-gradient(closest-side, #fff 14%, rgb(190 232 255 / 0.75) 20%, rgb(40 150 240 / 0.25) 45%, transparent);
+  animation-name: electron-out;
+}
+html:not(.dark) .loading i { background: conic-gradient(from 90deg, rgb(20 110 200 / 0.18), rgb(20 110 200 / 0.3) 45%, rgb(10 100 210 / 0.8) 80%, #0a5fd0); }
+html:not(.dark) .loading b { background: radial-gradient(closest-side, #1470e0 16%, rgb(40 130 235 / 0.5) 21%, rgb(60 150 240 / 0.22) 45%, transparent); }
+@keyframes electron { from { transform: rotateZ(var(--start)); } to { transform: rotateZ(calc(var(--start) - 360deg)); } }
+/* Round the orbit, always facing us */
+@keyframes electron-out {
+  from { transform: rotateZ(var(--start)) translateX(calc(var(--r) * 1.5)) rotateZ(calc(var(--start) * -1)) rotateX(-74deg) rotateZ(calc(var(--lean) * -1)); }
+  to { transform: rotateZ(calc(var(--start) - 360deg)) translateX(calc(var(--r) * 1.5)) rotateZ(calc(360deg - var(--start))) rotateX(-74deg) rotateZ(calc(var(--lean) * -1)); }
+}
+@media (prefers-reduced-motion: reduce) { .loading i, .loading b { animation-play-state: paused; } }

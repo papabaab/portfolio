@@ -1,213 +1,46 @@
-import React, { useRef, useEffect } from 'react';
-import { ExternalLink } from 'lucide-react';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Navigation, Pagination, Autoplay } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/navigation';
-import 'swiper/css/pagination';
-import 'swiper/css/autoplay';
+import { useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
+import { Job, jobs } from '../data/experience';
+import { Backdrop } from './Backdrop';
+import { Decode } from './Decode';
+import { ToolList } from './ToolList';
+import { useSlide } from './useSlide';
 
-interface ExperienceItem {
-  role: string;
-  company: string;
-  period: string;
-  description: string[];
-  technologies: string;
-  tools: string;
-  link?: string;
-}
+/** The company names are marked on the metal in the page's own font, so it has to be there first. */
+const cable = () => Promise.all([import('../scene/cable'), document.fonts.load('900 100px "Doto Variable"')]).then(([m]) => m.createCable);
 
-interface ExperienceProps {
-  isDark: boolean;
-}
-
-const experiences: ExperienceItem[] = [
-  {
-    role: "Lead Developer",
-    company: "Freelance",
-    period: "2020-2023",
-    description: ["Created, developed, and launched a hybrid e-commerce mobile application (IVEZ)."],
-    technologies: "Ionic-Angular, HTML, SCSS, TypeScript, JavaScript, Node.js",
-    tools: "Figma (UI/UX Design), Agile (Trello for task management)"
-  },
-  {
-    role: "Co-founder & Lead Developer",
-    company: "TAXIBOKKO",
-    period: "2019-2020",
-    description: ["Developed a car-sharing application (Taxibokko)."],
-    technologies: "Ionic-Angular, Node.js, Firebase",
-    tools: "Figma (UI/UX Design), Google API Integration",
-    link: "https://www.linkedin.com/company/taxibokko/"
-  },
-  {
-    role: "Android Developer",
-    company: "EDACY",
-    period: "March-June 2019",
-    description: ["Developed an Android application for Edacy's Work-Learning program."],
-    technologies: "Java, Android Studio, MVVM Architecture, Firebase (Auth, Cloud Storage, Real-time DB)",
-    tools: "Figma (UI/UX Design)"
-  },
-  {
-    role: "Angular Developer",
-    company: "RV-AND CI DËGG",
-    period: "",
-    description: ["Worked in a team to develop the front-end of a political party website."],
-    technologies: "Angular",
-    tools: "",
-    link: "https://rv-acd.com/"
-  },
-  {
-    role: "Full Stack Developer",
-    company: "Microfinance Digitale",
-    period: "",
-    description: ["Developed a digital finance platform with AI integration."],
-    technologies: "Angular, Tailwind, Sass, Angular Material (Front-end), Nest.js (Back-end)",
-    tools: "Figma (Prototyping), CI/CD (GitHub Actions + Docker), Google Gemini AI Integration",
-    link: "https://microfinance-digitale-codecrafter-oytr2c9lg.vercel.app/home"
-  }
-];
-
-const ExperienceCard: React.FC<{ exp: ExperienceItem }> = ({ exp }) => (
-  <div className="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-lg h-full flex flex-col">
-    <div className="flex justify-between items-start mb-4">
-      <div>
-        <h3 className="text-xl font-bold text-gray-900 dark:text-white">{exp.role}</h3>
-        <p className="text-[#1699E5] font-semibold">{exp.company}</p>
-        {exp.period && <p className="text-gray-600 dark:text-gray-400">{exp.period}</p>}
-      </div>
-      {exp.link && (
-        <a 
-          href={exp.link} 
-          target="_blank" 
-          rel="noopener noreferrer"
-          className="text-[#1699E5] hover:text-[#1487cc] flex items-center gap-1"
-        >
-          View Project <ExternalLink className="w-4 h-4" />
-        </a>
-      )}
-    </div>
-    
-    <div className="flex-grow">
-      {exp.description.map((desc, i) => (
-        <p key={i} className="text-gray-700 dark:text-gray-300 mb-2">{desc}</p>
-      ))}
-    </div>
-    
-    <div className="mt-auto">
-      {exp.technologies && (
-        <div className="mt-4">
-          <p className="text-gray-700 dark:text-gray-300">
-            <span className="font-semibold">Technologies Used:</span> {exp.technologies}
-          </p>
-        </div>
-      )}
-      
-      {exp.tools && (
-        <div className="mt-2">
-          <p className="text-gray-700 dark:text-gray-300">
-            <span className="font-semibold">Tools & Methods:</span> {exp.tools}
-          </p>
-        </div>
-      )}
-    </div>
-  </div>
-);
-
-export const Experience: React.FC<ExperienceProps> = ({isDark}) => {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const url = isDark ? '/assets/experienceDark.mp4' : '/assets/newwhitebg.mp4';
-
-  const playVideo = async (video: HTMLVideoElement) => {
-    try {
-      await video.play();
-    } catch (error) {
-      console.log('Video play failed, trying again on user interaction', error);
-
-      const playOnInteraction = async () => {
-        try {
-          await video.play();
-          document.removeEventListener('touchstart', playOnInteraction);
-          document.removeEventListener('click', playOnInteraction);
-        } catch (error) {
-          console.log('Video play failed on interaction',  error);
-        }
-      };
-
-      document.addEventListener('touchstart', playOnInteraction);
-      document.addEventListener('click', playOnInteraction);
-    }
-  };
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (video) {
-      video.pause();
-      video.currentTime = 0;
-
-      const handleLoadedData = () => {
-        playVideo(video);
-      };
-
-      video.addEventListener('loadeddata', handleLoadedData);
-      video.load();
-
-      return () => {
-        video.removeEventListener('loadeddata', handleLoadedData);
-      };
-    }
-  }, [url]);
-
+/** The empty box is where the scene puts this job's repeater. */
+const JobRow = ({ job, side, now }: { job: Job; side: -1 | 1; now: boolean }) => {
+  const text = useSlide(side);
   return (
-    <section id="experience" className="relative min-h-screen flex items-center justify-center">
-      <video
-        ref={videoRef}
-        key={url}
-        autoPlay
-        playsInline
-        muted
-        loop
-        preload="auto"
-        className="absolute w-full h-full object-cover"
-        webkit-playsinline="true"
-      >
-        <source src={url} type="video/mp4" />
-      </video>
+    <li className="grid items-center [--swing:.35] lg:grid-cols-12 lg:gap-x-10 lg:[--swing:.4] xl:[--swing:1]">
+      <div data-node={job.company} data-year={job.from} className={`h-60 md:h-[22rem] ${now ? 'lg:h-[30rem]' : 'lg:h-[23rem]'} lg:col-span-6 ${side > 0 ? 'lg:order-2' : ''}`} />
+      <motion.div ref={text.ref} style={text.style} className="veil mr-6 lg:col-span-6 lg:mr-0">
+        <h3 className={`text-pretty font-bold leading-tight tracking-[-0.015em] text-ink ${now ? 'text-[clamp(1.75rem,3vw,2.75rem)]' : 'text-[clamp(1.5rem,2.4vw,2.125rem)]'}`}>
+          <span className={`mb-2 flex flex-wrap items-center gap-x-[.3em] gap-y-3 font-dots font-black leading-[0.95] tracking-[-0.045em] text-sky ${now ? 'text-[clamp(3rem,6.4vw,6rem)]' : 'text-[clamp(2.25rem,4.2vw,4rem)]'}`}><Decode active={text.active}>{job.company}</Decode>
+            {job.logo && <img src={`/assets/companies/${job.logo}`} alt="" width={100} height={100} loading="lazy" className="h-[.72em] w-auto rounded-[.16em] bg-white shadow-lg shadow-black/20" />}
+          </span>
+          {job.role}
+        </h3>
+        <p className="mt-3 text-lg font-medium text-mist/80">{job.when}</p>
+        <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-mist">{job.text}</p>
+        <div className="mt-6"><ToolList used={job.tools} /></div>
+      </motion.div>
+    </li>
+  );
+};
 
-      {/* Overlay to improve content readability */}
-      {isDark && <div className="absolute inset-0 bg-gray-900/80"></div>}
-      <div className="container relative z-10 mx-auto px-4 py-20">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-black dark:text-white mb-4">WORK EXPERIENCE</h2>
-          <div className="w-24 h-1 bg-[#1699E5] mx-auto"></div>
-        </div>
-
-        <div className="max-w-7xl mx-auto">
-          <Swiper
-            modules={[Navigation, Pagination, Autoplay]}
-            spaceBetween={30}
-            slidesPerView={1}
-            navigation
-            pagination={{ clickable: true }}
-            autoplay={{
-              delay: 3000,
-              disableOnInteraction: false,
-              pauseOnMouseEnter: true
-            }}
-            loop={true}
-            breakpoints={{
-              768: {
-                slidesPerView: 2,
-              },
-            }}
-            className="experience-swiper"
-          >
-            {experiences.map((exp, index) => (
-              <SwiperSlide key={index} className="h-auto">
-                <ExperienceCard exp={exp} />
-              </SwiperSlide>
-            ))}
-          </Swiper>
-        </div>
+export const Experience = () => {
+  const title = useRef<HTMLHeadingElement>(null);
+  const active = useInView(title, { amount: 0.5, once: true });
+  return (
+    <section id="experience" aria-labelledby="experience-title" className="work deep">
+      <Backdrop load={cable} />
+      <div className="relative mx-auto max-w-[1360px] px-5 pb-32 pt-24 md:px-10 lg:pt-32">
+        <h2 ref={title} id="experience-title" className="relative z-10 text-[clamp(3rem,8vw,7.5rem)] font-bold leading-[0.95] tracking-[-0.03em] text-ink"><Decode active={active}>Experience</Decode></h2>
+        <ol className="mt-10 space-y-20 lg:space-y-24">
+          {jobs.map((j, i) => <JobRow key={j.company} job={j} side={i % 2 ? -1 : 1} now={!i} />)}
+        </ol>
       </div>
     </section>
   );

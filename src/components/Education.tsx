@@ -1,159 +1,33 @@
-import React, { useRef, useEffect } from 'react';
-import educationData from '../data/education.json';
-import { GraduationCap } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { useInView } from 'framer-motion';
+import { courses } from '../data/education';
+import { Decode } from './Decode';
 
-interface EducationProps {
-  isDark: boolean;
-}
-
-export const Education: React.FC<EducationProps> = ({ isDark }) => {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const url = isDark ? 
-    '/assets/experienceDark.mp4' :
-    '/assets/newwhitebg.mp4';
-
-  const playVideo = async (video: HTMLVideoElement) => {
-    try {
-      await video.play();
-    } catch (error) {
-      console.log('Video play failed, trying again on user interaction',  error);
-
-      const playOnInteraction = async () => {
-        try {
-          await video.play();
-          document.removeEventListener('touchstart', playOnInteraction);
-          document.removeEventListener('click', playOnInteraction);
-        } catch (error) {
-          console.log('Video play failed on interaction', error);
-        }
-      };
-
-      document.addEventListener('touchstart', playOnInteraction);
-      document.addEventListener('click', playOnInteraction);
-    }
-  };
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (video) {
-      video.pause();
-      video.currentTime = 0;
-
-      const handleLoadedData = () => {
-        playVideo(video);
-      };
-
-      video.addEventListener('loadeddata', handleLoadedData);
-      video.load();
-
-      return () => {
-        video.removeEventListener('loadeddata', handleLoadedData);
-      };
-    }
-  }, [url]);
-
+/** One book per course (scene/finale.ts), level with its text on a wide screen. */
+export const Education = () => {
+  const title = useRef<HTMLHeadingElement>(null);
+  const titled = useInView(title, { amount: 0.5, once: true });
+  const stack = useRef<HTMLDivElement>(null);
+  const pull = (i?: number) => { stack.current!.dataset.out = i === undefined ? '' : String(i); };
   return (
-    <section id="education" className="relative min-h-screen flex items-center justify-center">
-      {/* Video Background */}
-      <video
-        ref={videoRef}
-        key={url}
-        autoPlay
-        playsInline
-        muted
-        loop
-        preload="auto"
-        className="absolute w-full h-full object-cover"
-        webkit-playsinline="true"
-      >
-        <source src={url} type="video/mp4" />
-      </video>
-
-      {/* Overlay to improve content readability */}
-      {isDark && <div className="absolute inset-0 bg-gray-900/80"></div>}
-
-      <div className="container relative z-10 mx-auto px-4 py-20">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ 
-            opacity: 1, 
-            y: 0,
-            transition: {
-              duration: 0.5
-            }
-          }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl font-bold text-black dark:text-white mb-4">EDUCATION</h2>
-          <div className="w-24 h-1 bg-[#1699E5] mx-auto"></div>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
-          {educationData.education.map((edu, index) => (
-            <motion.div 
-              key={index}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ 
-                opacity: 1, 
-                y: 0,
-                transition: {
-                  duration: 0.5,
-                  delay: index * 0.2 // Stagger the animations
-                }
-              }}
-              viewport={{ once: true, margin: "-50px" }}
-              className="bg-white/90 dark:bg-gray-900/90 p-6 rounded-lg shadow-xl shadow-[#1699E5]/20 dark:shadow-white/10 hover:shadow-2xl hover:shadow-[#1699E5]/40 dark:hover:shadow-white/20 transition-all duration-300 backdrop-blur-sm aspect-square flex flex-col"
-            >
-              <div className="flex-1 flex flex-col">
-                {/* Logo Section */}
-                <div className="mb-6 flex justify-center">
-                  <a 
-                    href={`https://${edu.website}`} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="block w-32 h-32 relative"
-                  >
-                    {edu.logo ? (
-                      <img 
-                        src={edu.logo} 
-                        alt={`${edu.school} logo`} 
-                        className="w-full h-full object-contain hover:opacity-80 transition-opacity"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-                        <GraduationCap className="w-16 h-16 text-[#1699E5]" />
-                      </div>
-                    )}
-                  </a>
-                </div>
-
-                {/* Content Section */}
-                <div className="text-center">
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                    {edu.school}
-                  </h3>
-                  {edu.location && (
-                    <p className="text-gray-600 dark:text-gray-400 mb-2">
-                      📍 {edu.location}
-                    </p>
-                  )}
-                  <p className="text-[#1699E5] font-semibold mb-2">
-                    {edu.program}
-                  </p>
-                  {edu.certificate && (
-                    <p className="text-gray-700 dark:text-gray-300 mb-2">
-                      Certificate: {edu.certificate}
-                    </p>
-                  )}
-                  <p className="text-gray-600 dark:text-gray-400">
-                    {edu.period}
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          ))}
+    <section id="education" aria-labelledby="education-title" className="relative mx-auto max-w-[1360px] px-5 pt-36 md:px-10 lg:pt-44">
+      <div className="grid gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <div ref={stack} data-books="" className="order-2 self-end pt-44 lg:order-1 lg:pt-0">
+          {courses.map((c) => <div key={c.name} data-book="" className="mx-auto h-[3.4rem] max-w-[24rem] lg:h-28 lg:max-w-none" />)}
+        </div>
+        <div className="contents lg:order-2 lg:block">
+          <h2 ref={title} id="education-title" data-quiet="" className="order-1 w-fit text-[clamp(3rem,8vw,7.5rem)] font-bold leading-[0.95] tracking-[-0.03em] text-ink lg:mb-14 lg:text-[clamp(3rem,7vw,6.5rem)]"><Decode active={titled}>Education</Decode></h2>
+          <ol data-quiet="" className="order-3 space-y-7 lg:space-y-0">
+            {courses.map((c, i) => (
+              <li key={c.name} onPointerEnter={() => pull(i)} onPointerLeave={() => pull()} className="flex items-center gap-5 lg:h-28">
+                <span className="grid h-16 w-16 flex-none place-items-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-lg shadow-black/20"><img src={`/assets/${c.logo}`} alt="" width={52} height={52} loading="lazy" className="max-h-full w-auto max-w-full object-contain" /></span>
+                <p className="text-mist">
+                  <strong className="block text-pretty text-xl font-bold leading-tight text-ink xl:text-2xl xl:leading-tight">{c.name}</strong>
+                  <span className="mt-1 block text-lg">{c.school}<span aria-hidden="true"> · </span><span className="whitespace-nowrap">{c.when}</span></span>
+                </p>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

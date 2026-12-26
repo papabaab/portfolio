@@ -1,46 +1,26 @@
-import { useState, useEffect } from 'react';
-import { Header } from './components/Header';
-import { Hero } from './components/Hero';
-import { Services } from './components/Services';
-import { Skills } from './components/Skills';
-import { Portfolio } from './components/Portfolio';
-import { Education } from './components/Education';
-import { Contact } from './components/Contact';
-import { Footer } from './components/Footer';
+import { useEffect } from 'react';
+import { SiteHeader } from './components/SiteHeader';
+import { Intro } from './components/Intro';
+import { Work } from './components/Work';
+import { Experience } from './components/Experience';
+import { Workshop } from './components/Workshop';
+import { Finale } from './components/Finale';
+import { SectionBar } from './components/SectionBar';
 
-
-
-function App() {
-  const [isDark, setIsDark] = useState(false);
-
-
-  useEffect(() => {
-    // Check system preference on initial load
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      setIsDark(true);
-      document.documentElement.classList.add('dark');
-    }
-  }, []);
-
-  const toggleTheme = () => {
-    setIsDark(!isDark);
-    // Toggle the 'dark' class on the html element
-    document.documentElement.classList.toggle('dark');
-  };
-
+export default function App() {
+  // A link to a section: the browser looks for it before the page has been drawn, so it is looked up again
+  useEffect(() => { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }); }, []);
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-900 transition-colors duration-200">
-      <Header isDark={isDark} toggleTheme={toggleTheme} />
-      <Hero isDark={isDark} />
-      <Services />
-      <Skills />
-      <Portfolio />
-      <Education isDark={isDark} />
-      <Contact />
-      <Footer />
-      <small className="fixed bottom-1  right-1 text-[7px] sm:text-xs text-gray-500 dark:text-gray-400">built with React.Js & Tailwind CSS @papabaab</small>
-    </div>
+    <>
+      <SiteHeader />
+      <main className="overflow-x-clip">
+        <Intro />
+        <Work />
+        <Experience />
+        <Workshop />
+        <Finale />
+      </main>
+      <SectionBar />
+    </>
   );
 }
-
-export default App;
