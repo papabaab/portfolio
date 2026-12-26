@@ -2,7 +2,7 @@ import { FormEvent, useRef, useState } from 'react';
 import { useInView } from 'framer-motion';
 import { Download, Github, Linkedin } from 'lucide-react';
 import { siWhatsapp } from 'simple-icons';
-import { GITHUB, LINKEDIN, RESUME, WHATSAPP } from '../data/links';
+import { GITHUB, LINKEDIN, RESUME, RESUME_FR, WHATSAPP } from '../data/links';
 import { Decode } from './Decode';
 
 /** EmailJS, called directly. The template shows email and message, so the name goes into the message as well. */
@@ -67,6 +67,7 @@ export const Contact = () => {
             <li><a className={link} href={LINKEDIN} target="_blank" rel="noreferrer"><Linkedin size={20} aria-hidden="true" />LinkedIn</a></li>
             <li><a className={link} href={GITHUB} target="_blank" rel="noreferrer"><Github size={20} aria-hidden="true" />GitHub</a></li>
             <li><a className={link} href={RESUME} download><Download size={20} aria-hidden="true" />Download my resume</a></li>
+            <li><a className={link} href={RESUME_FR} hrefLang="fr" lang="fr" download><Download size={20} aria-hidden="true" />Mon CV en français</a></li>
           </ul>
         </div>
         <div ref={bottle} data-bottle="" className="h-[30rem] lg:h-[46rem]" />

@@ -1,6 +1,6 @@
 import { CSSProperties, ReactNode, useEffect, useRef, useState } from 'react';
 import { motion, useMotionTemplate, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { RESUME } from '../data/links';
+import { RESUME, RESUME_FR } from '../data/links';
 import { milestones } from '../data/story';
 import { Stage, type Scroll } from '../scene/Stage';
 import { Decode } from './Decode';
@@ -110,6 +110,7 @@ export const Intro = () => {
             <motion.div {...rise(0.16)} className="mt-7 flex flex-wrap gap-2 sm:gap-3">
               <a href="#work" className="shine rounded-full bg-sky px-5 py-3.5 text-[0.9375rem] font-semibold sm:px-7 sm:py-4 sm:text-base text-night transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.97]">See my work</a>
               <a href={RESUME} download className="rounded-full border border-mist/40 bg-night/40 px-5 py-3.5 text-[0.9375rem] font-semibold sm:px-7 sm:py-4 sm:text-base text-ink backdrop-blur-sm transition-colors duration-200 hover:border-sky active:scale-[0.97]">Download my resume</a>
+              <a href={RESUME_FR} hrefLang="fr" lang="fr" download className="self-center py-3.5 sm:px-2 text-[0.9375rem] font-semibold text-ink underline decoration-sky underline-offset-4 transition-colors duration-200 hover:text-sky sm:text-base">CV en français</a>
             </motion.div>
           </div>
         </div>
