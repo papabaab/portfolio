@@ -2,6 +2,7 @@ import { CSSProperties, PointerEvent, useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react';
 import type { Details, Layer, Link } from '../data/work';
 import { tools } from '../data/tools';
+import { Journey } from './Journey';
 import { Links } from './Links';
 import { Logo, ToolList } from './ToolList';
 
@@ -47,7 +48,7 @@ const Architecture = ({ layers }: { layers: Layer[] }) => {
   );
 };
 
-export interface Opened { name: string; text: string; links?: Link[]; details: Details }
+export interface Opened { slug?: string; name: string; text: string; links?: Link[]; details: Details }
 
 /** Opens over the page. The browser's own dialog handles Escape, focus and what is behind it. */
 export const ProjectDetails = ({ project, onClose }: { project: Opened; onClose: () => void }) => {
@@ -64,8 +65,12 @@ export const ProjectDetails = ({ project, onClose }: { project: Opened; onClose:
         <h2 id="details-title" className="text-balance font-dots text-[clamp(2.25rem,5vw,4rem)] font-black leading-[0.95] tracking-[-0.045em] text-sky">{project.name}</h2>
         <p className="mt-4 max-w-[60ch] text-pretty text-lg leading-relaxed text-ink">{role}</p>
         {project.links && <div className="mt-2"><Links links={project.links} of={project.name} /></div>}
-        <h3 className="mt-10 text-3xl font-bold tracking-[-0.015em] text-ink">How it’s built</h3>
-        <Architecture layers={layers} />
+        {project.slug ? <Journey><Architecture layers={layers} /></Journey> : (
+          <>
+            <h3 className="mt-10 text-3xl font-bold tracking-[-0.015em] text-ink">How it’s built</h3>
+            <Architecture layers={layers} />
+          </>
+        )}
         <h3 className="mt-10 text-3xl font-bold tracking-[-0.015em] text-ink">Tools and languages</h3>
         <div className="mt-5"><ToolList used={used} /></div>
       </div>

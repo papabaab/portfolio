@@ -21,6 +21,8 @@ export interface Details {
 }
 
 export interface Project {
+  /** Its own address, #slug: its panel shows the whole building process (Journey.tsx). */
+  slug?: string;
   name: string;
   meta: string;
   title: string;
@@ -190,6 +192,27 @@ export const projects: Project[] = [
         { name: 'Data access', does: 'Hibernate turns Java objects into database rows, and back.', tools: ['java'] },
         { name: 'Database', does: 'A schema I designed for storing and finding staff records.', tools: ['postgres'] },
       ],
+    },
+  },
+  {
+    slug: 'calpay',
+    name: 'Calpay',
+    meta: 'Side project · Flutter, Riverpod, encrypted SQLite, Gemini · Android · In use on my own phone',
+    title: 'Know where your money went.',
+    text: 'I kept giving up on tracking my expenses because it took too long. So I built an app where adding one takes a few seconds, even while it’s locked. The data is stored encrypted on the phone. AI can read a receipt or a quick list, but nothing is saved until I approve it.',
+    media: 'work/calpay',
+    device: 'phone',
+    shows: 'Calpay, with made-up amounts: an expense added while locked, then cashflow, accounts, budgets, and a quick list that AI turns into entries to check',
+    links: [{ label: 'Source code', href: 'https://github.com/papabaab/calpay' }],
+    details: {
+      role: 'My own project, from the first question to the app on my phone. I built it with AI coding agents, and the decisions were mine.',
+      layers: [
+        { name: 'Screens', does: 'Each feature has its own screens. Riverpod keeps them up to date when an amount changes.', tools: ['flutter', 'dart'] },
+        { name: 'Money rules', does: 'Amounts are whole numbers and balances are always calculated. The screens never touch the database directly.', tools: ['dart'] },
+        { name: 'AI gateway', does: 'The only way out to the AI. It sends what a request needs and returns drafts.', tools: ['gemini', 'firebase'] },
+        { name: 'Encrypted database', does: 'Every entry and receipt photo, readable only with a key kept by the phone.', tools: ['sqlite'] },
+      ],
+      also: ['android', 'git'],
     },
   },
 ];

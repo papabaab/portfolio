@@ -620,6 +620,33 @@ html:has(dialog[open]) { overflow: hidden; }
 .at-1 i { animation-direction: reverse; }
 @keyframes travel { from { bottom: 0; opacity: 0; } 15%, 85% { opacity: 1; } to { bottom: calc(100% - 20px); opacity: 0; } }
 
+/* Calpay's building process, inside its panel. Each piece settles as it scrolls into view, where the browser can do it by itself */
+.journey section { scroll-margin-top: 1.5rem; }
+.journey section:focus { outline: none !important; } /* only the step menu sends the focus here */
+.details { scroll-behavior: smooth; }
+.count { font: 900 clamp(3.5rem, 8vw, 6rem)/0.8 "Doto Variable", monospace; letter-spacing: -0.06em; color: rgb(var(--accent)); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rise { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    .rise.from-right { --from: 5rem; }
+    .rise.from-left { --from: -5rem; }
+  }
+}
+@keyframes rise { from { opacity: 0; transform: perspective(1200px) translate3d(var(--from, 0), 3.5rem, 0) rotateX(-14deg); } }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; perspective: 1100px; }
+.pair img { width: 100%; height: auto; border-radius: 1.4rem; border: 5px solid #101a26; outline: 1px solid rgb(var(--edge) / 0.45); box-shadow: 0 24px 40px -20px rgb(var(--drop) / 0.8); transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.pair figure:first-child img { transform: rotateY(16deg) scale(0.94); }
+.pair figure:last-child img { transform: rotateY(-7deg); }
+.pair:hover img { transform: none; }
+
+/* The roadmap: a line of light from one phase to the next */
+.road { position: relative; }
+.road::before { content: ""; position: absolute; left: 1.375rem; top: 1.5rem; bottom: 1.5rem; width: 3px; border-radius: 3px; background: linear-gradient(rgb(var(--accent)), rgb(var(--accent) / 0.25)); }
+.road summary { list-style: none; cursor: pointer; }
+.road summary::-webkit-details-marker { display: none; }
+.road details[open] .chevron { rotate: 180deg; }
+
 @media (max-width: 480px) {
   .tower { --gap: 104px; --h: 48px; --w: 13.5rem; --d: 12.5rem; height: calc(var(--gap) * 0.84 * (var(--n) - 1) + 17.5rem); }
   .face.name { font-size: 1.05rem; padding: 0 0.6rem; }
@@ -630,6 +657,8 @@ html:has(dialog[open]) { overflow: hidden; }
   .beam { display: none; }
   .scan .line i, .busy .glow, .busy .calls b { animation: none; }
   .folder .sheet, .folder .front, .folder .phone, .floors, .floor { transition: none; }
+  .details { scroll-behavior: auto; }
+  .pair img { transition: none; }
   .details, .details::backdrop, .floor, .beam-up i { animation: none; }
   .beam-up i { bottom: 40%; }
 }

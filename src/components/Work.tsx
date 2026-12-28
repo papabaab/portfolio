@@ -134,7 +134,7 @@ const Row = ({ project, side, open }: { project: Project; side: -1 | 1; open: (p
   const transform = useMotionTemplate`perspective(1300px) translate3d(calc(${x}px * var(--swing)), ${lift}px, 0) rotateX(${lean}deg) rotateY(calc(${turn}deg * var(--turn)))`;
 
   return (
-    <li className="grid items-center gap-10 [--swing:.35] [--turn:.6] lg:grid-cols-12 lg:gap-x-10 xl:gap-x-14 lg:[--swing:1] lg:[--turn:1]">
+    <li id={project.slug} className="grid scroll-mt-36 items-center gap-10 [--swing:.35] [--turn:.6] lg:grid-cols-12 lg:gap-x-10 xl:gap-x-14 lg:[--swing:1] lg:[--turn:1]">
       <div ref={device} className={`${project.device === 'phone' ? 'lg:col-span-5' : 'lg:col-span-7'} ${side > 0 ? 'lg:order-2' : ''} ${side > 0 && project.device === 'phone' ? 'lg:col-start-8' : ''}`}>
         <motion.div style={still ? undefined : { transform }} className="[transform-style:preserve-3d]">
           {project.device === 'scanner' ? <Scanner label={project.shows} /> : project.device === 'server' ? <Server project={project} /> : <ScreenClip project={project} />}
@@ -201,6 +201,15 @@ export const Work = () => {
   const title = useRef<HTMLHeadingElement>(null);
   const active = useInView(title, { amount: 0.5, once: true });
   const [opened, setOpened] = useState<Opened>();
+  // A project with its own address opens from it, and shows it while its panel is open
+  useEffect(() => {
+    const look = () => { const p = projects.find((p) => p.slug && `#${p.slug}` === location.hash); if (p) setOpened(p as Opened); };
+    look();
+    addEventListener('hashchange', look);
+    return () => removeEventListener('hashchange', look);
+  }, []);
+  const open = (p: Opened) => { if (p.slug) history.replaceState(null, '', `#${p.slug}`); setOpened(p); };
+  const close = () => { if (opened?.slug) history.replaceState(null, '', location.pathname + location.search); setOpened(undefined); };
   return (
     <Covered.Provider value={!!opened}>
       <section id="work" aria-labelledby="work-title" className="work">
@@ -208,7 +217,7 @@ export const Work = () => {
         <div className="relative mx-auto max-w-[1360px] px-5 pb-32 pt-24 md:px-10 lg:pt-32">
           <h2 ref={title} id="work-title" className="text-[clamp(3rem,8vw,7.5rem)] font-bold leading-[0.95] tracking-[-0.03em] text-ink"><Decode active={active}>Selected work</Decode></h2>
           <ul className="mt-16 space-y-28 lg:mt-20 lg:space-y-44">
-            {projects.map((p, i) => <Row key={p.name} project={p} side={i % 2 ? -1 : 1} open={setOpened} />)}
+            {projects.map((p, i) => <Row key={p.name} project={p} side={i % 2 ? -1 : 1} open={open} />)}
           </ul>
           <h3 className="mt-32 text-[clamp(2.25rem,5vw,4.5rem)] font-bold leading-none tracking-[-0.025em] text-ink lg:mt-44">More work</h3>
           <ul className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -216,7 +225,7 @@ export const Work = () => {
           </ul>
         </div>
       </section>
-      {opened && <Suspense fallback={null}><ProjectDetails project={opened} onClose={() => setOpened(undefined)} /></Suspense>}
+      {opened && <Suspense fallback={null}><ProjectDetails project={opened} onClose={close} /></Suspense>}
     </Covered.Provider>
   );
 };
